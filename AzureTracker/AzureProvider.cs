@@ -852,6 +852,7 @@ namespace AzureTracker
                     else
                     {
                         Logger.Instance.Error($"GetPRsByProject => {sResponse}");
+                        dicPRs.Remove(prID);
                     }
                 }
             }
