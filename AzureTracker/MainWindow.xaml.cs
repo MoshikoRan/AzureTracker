@@ -329,9 +329,12 @@ namespace AzureTracker
             var menuItem = sender as MenuItem;
             if (menuItem != null)
             {
-                var uri = menuItem.Tag.ToString();
-                Logger.Instance.Info($"Copy Uri {uri}");
-                Clipboard.SetText(uri);
+                var uri = menuItem.Tag?.ToString();
+                if (uri != null)
+                {
+                    Logger.Instance.Info($"Copy Uri {uri}");
+                    Clipboard.SetText(uri);
+                }
             }
         }
 

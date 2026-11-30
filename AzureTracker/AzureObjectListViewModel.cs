@@ -59,14 +59,20 @@ namespace AzureTracker
             {
                 foreach (var key in m_dicFilter.Keys)
                 {
-                    string[] values = m_dicFilter[key].Split(';', StringSplitOptions.RemoveEmptyEntries);
-                    if (values.Length > 0 && filteredData.Count() > 0)
+                    string[] or_values = m_dicFilter[key].Split(';', StringSplitOptions.RemoveEmptyEntries);
+
+                    foreach (var item in or_values)
                     {
-                        PropertyInfo? pi = filteredData.First().GetType().GetProperty(key);
-                        if (pi != null)
+                        string[] and_values = m_dicFilter[key].Split('&', StringSplitOptions.RemoveEmptyEntries);
+
+                        if (and_values.Length > 0 && filteredData.Count() > 0)
                         {
-                            filteredData = filteredData.Where(
-                                predicate: p => ApplyFilter(p, pi, values));
+                            PropertyInfo? pi = filteredData.First().GetType().GetProperty(key);
+                            if (pi != null)
+                            {
+                                filteredData = filteredData.Where(
+                                    predicate: p => ApplyFilter(p, pi, and_values));
+                            }
                         }
                     }
                 }
@@ -78,22 +84,34 @@ namespace AzureTracker
 
         private bool ApplyFilter(AzureObjectBase aob, PropertyInfo? pi, string[] values)
         {
-            bool res = false;
+            int condition_count = 0;
             foreach (string val in values)
             {
                 if (!string.IsNullOrWhiteSpace(val))
                 {
                     var sVal = pi?.GetValue(aob)?.ToString();
-                    if (!string.IsNullOrEmpty(sVal) &&
-                        sVal.Contains(val, StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrEmpty(sVal))
                     {
-                        res = true;
-                        break;
+                        if (val.Contains("!"))
+                        {
+                            var val2 = val.Replace("!", string.Empty);
+                            if (!sVal.Contains(val2, StringComparison.OrdinalIgnoreCase))
+                            {
+                                condition_count++;
+                            }
+                        }
+                        else
+                        {
+                            if (sVal.Contains(val, StringComparison.OrdinalIgnoreCase))
+                            {
+                                condition_count++;
+                            }
+                        }
                     }
                 }
             }
 
-            return res;
+            return (condition_count == values.Length);
         }
 
         internal void SetFilter(string tag, string text)

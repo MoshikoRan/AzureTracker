@@ -1,6 +1,4 @@
-﻿using Microsoft.TeamFoundation.SourceControl.WebApi;
-using Microsoft.VisualStudio.Services.Common;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -23,6 +21,15 @@ namespace AzureTracker
         Build,
         Commit,
         None
+    };
+    //copied from https://learn.microsoft.com/ga-ie/dotnet/api/microsoft.teamfoundation.sourcecontrol.webapi.pullrequeststatus?view=azure-devops-dotnet
+    public enum PullRequestStatus
+    {
+        NotSet,
+        Active,
+        Abandoned,
+        Completed,
+        All
     };
 
     #region Types
@@ -522,7 +529,7 @@ namespace AzureTracker
             }
 
             //update changed items per project
-            hsWitID.AddRange(GetLatestWITChanges(p?.Name, WITUpdateFromDate));
+            hsWitID.UnionWith(GetLatestWITChanges(p?.Name, WITUpdateFromDate));
 
             if (hsWitID.Count > 0)
             {

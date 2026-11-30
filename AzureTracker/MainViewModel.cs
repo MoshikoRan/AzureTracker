@@ -1,7 +1,6 @@
 ﻿using AzureTracker.Properties;
 using AzureTracker.Utils;
 using CefSharp;
-using Microsoft.TeamFoundation.Build.WebApi;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -15,7 +14,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using static AzureTracker.AzureProvider;
-using static AzureTracker.Utils.CommandHandler;
 
 namespace AzureTracker
 {
