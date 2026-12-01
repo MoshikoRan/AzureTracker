@@ -13,6 +13,7 @@ namespace AzureTracker
         public const string CLEAR_FILTER = "ClearFilter";
         public const string REFRESH_VIEW = "RefreshView";
 
+        public IEnumerable<AzureObjectBase>? SelectedAzureObjectBase { get; set; }
         IEnumerable<AzureObjectBase>? m_lstAzureObjectsBase;
         public IEnumerable<AzureObjectBase>? AzureObjectsBase
         {

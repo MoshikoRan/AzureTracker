@@ -28,8 +28,8 @@ namespace AzureTracker
         public delegate void ItemDoubleClickEventHandler(AzureObjectBase? aob);
         public event ItemDoubleClickEventHandler? ItemDoubleClickEvent;
 
-        public delegate void UpdateSelectedItemsHandler(List<AzureObjectBase> listAOB);
-        public event UpdateSelectedItemsHandler? UpdateItemsEvent;
+        public delegate void UpdateSelectedItemsHandler();
+        public event UpdateSelectedItemsHandler? UpdateSelectedItemsEvent;
 
         private void AzureObjectList_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -224,7 +224,16 @@ namespace AzureTracker
 
         private void LV_UpdateSelected_Click(object sender, RoutedEventArgs e)
         {
-            UpdateItemsEvent?.Invoke(lv.SelectedItems.Cast<AzureObjectBase>().ToList());
+            UpdateSelectedItemsEvent?.Invoke();
+        }
+
+        private void lv_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var vm = this.DataContext as AzureObjectListViewModel;
+            if (vm != null)
+            {
+                vm.SelectedAzureObjectBase = (lv.SelectedItems.Cast<AzureObjectBase>().ToList());
+            }
         }
     }
 }

@@ -99,22 +99,13 @@ namespace AzureTracker
                     AzureObjectList aol = new AzureObjectList();
                     aol.DataContext = vm.AzureObjectVMDictionary[key];
                     aol.ItemDoubleClickEvent += ItemDblClick;
-                    aol.UpdateItemsEvent += UpdateItems;
+                    aol.UpdateSelectedItemsEvent += () => vm.CmdSyncCurrentView.Execute(null);
                     TabItem ti = new TabItem();
                     ti.Header = key.ToString();
                     ti.Content = aol;
                     ti.Width = 100;
                     AzureObjectTabCtrl.Items.Add(ti);
                 }
-            }
-        }
-
-        private void UpdateItems(List<AzureObjectBase> listAOB)
-        {
-            var vm = DataContext as MainViewModel;
-            if (vm != null)
-            {
-                vm.SyncAzureObjects(listAOB);
             }
         }
 

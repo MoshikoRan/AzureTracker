@@ -14,7 +14,7 @@
         <StackPanel Orientation="Horizontal" Grid.Row="1" HorizontalAlignment="Right" Margin="3">
             <TextBlock Text="{Binding AzureObjectsCountStr}" FontSize="14" />
         </StackPanel>
-        <ListView Grid.Row="0" x:Name="lv" ItemsSource="{Binding AzureObjectsBase}" 
+        <ListView Grid.Row="0" x:Name="lv" ItemsSource="{Binding AzureObjectsBase}" SelectionChanged="lv_SelectionChanged"
                     GridViewColumnHeader.Click="GridViewColumnHeaderClickedHandler" >
             <ListView.ContextMenu>
                 <ContextMenu>

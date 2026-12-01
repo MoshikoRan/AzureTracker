@@ -251,6 +251,49 @@ namespace AzureTracker
             }
         }
 
+        
+
+        ICommand? m_cmdSyncCurrentView = null;
+        public ICommand CmdSyncCurrentView
+        {
+            get
+            {
+                if (m_cmdSyncCurrentView == null)
+                {
+                    m_cmdSyncCurrentView = new CommandHandler(
+                        new Action(() =>
+                        {
+                            EnableSelection = false;
+                            List<AzureObjectBase>? selectedObjects = AzureObjectVMDictionary?[SelectedAzureObject]?.AzureObjectsBase?.ToList();
+                            if (selectedObjects != null)
+                                SyncAzureObjects(selectedObjects);
+                            EnableSelection = true;
+                        }));
+                }
+                return m_cmdSyncCurrentView;
+            }
+        }
+        ICommand? m_cmdSyncSelected = null;
+        public ICommand CmdSyncSelected
+        {
+            get
+            {
+                if (m_cmdSyncSelected == null)
+                {
+                    m_cmdSyncSelected = new CommandHandler(
+                        new Action(() =>
+                        {
+                            EnableSelection = false;
+                            List<AzureObjectBase>? selectedObjects = AzureObjectVMDictionary?[SelectedAzureObject]?.SelectedAzureObjectBase?.ToList();
+                            if (selectedObjects != null)
+                                SyncAzureObjects(selectedObjects);
+                            EnableSelection = true;
+                        }));
+                }
+                return m_cmdSyncSelected;
+            }
+        }
+
         public string? OrganizationUrl
         {
             get
