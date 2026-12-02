@@ -1,6 +1,4 @@
-﻿using Microsoft.TeamFoundation.SourceControl.WebApi;
-using Microsoft.VisualStudio.Services.Common;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -23,6 +21,15 @@ namespace AzureTracker
         Build,
         Commit,
         None
+    };
+    //copied from https://learn.microsoft.com/ga-ie/dotnet/api/microsoft.teamfoundation.sourcecontrol.webapi.pullrequeststatus?view=azure-devops-dotnet
+    public enum PullRequestStatus
+    {
+        NotSet,
+        Active,
+        Abandoned,
+        Completed,
+        All
     };
 
     #region Types
@@ -72,9 +79,13 @@ namespace AzureTracker
         public string? Reviewers { get; set; } = string.Empty;
         public string? IsDraft { get; internal set; } = string.Empty;
 
+        public string? ClosedBy { get; set; } = string.Empty;
+
         public DateTime? CreatedDate { get; set; }
 
         public DateTime? ChangeDate { get; set; }
+
+        public DateTime? ClosedDate { get; set; }
     }
 
     public class Build : AzureObjectBase 
@@ -518,7 +529,7 @@ namespace AzureTracker
             }
 
             //update changed items per project
-            hsWitID.AddRange(GetLatestWITChanges(p?.Name, WITUpdateFromDate));
+            hsWitID.UnionWith(GetLatestWITChanges(p?.Name, WITUpdateFromDate));
 
             if (hsWitID.Count > 0)
             {
@@ -848,6 +859,7 @@ namespace AzureTracker
                     else
                     {
                         Logger.Instance.Error($"GetPRsByProject => {sResponse}");
+                        dicPRs.Remove(prID);
                     }
                 }
             }
@@ -865,12 +877,17 @@ namespace AzureTracker
             pr.Uri = new UriBuilder($"{AzureEndPoint}/{pr.ProjectName}/_git/{pr.RepoName}" + "/pullrequest/" + pr.ID).Uri;
             pr.Status = jsonPR?["status"]?.ToString();
             pr.CreatedBy = jsonPR?["createdBy"]?["displayName"]?.ToString();
+            pr.ClosedBy = jsonPR?["closedBy"]?["displayName"]?.ToString();
             pr.SourceBranch = jsonPR?["sourceRefName"]?.ToString();
             pr.TargetBranch = jsonPR?["targetRefName"]?.ToString();
             string? sDateTime = jsonPR?["creationDate"]?.ToString();
             DateTime dt;
             if (DateTime.TryParse(sDateTime, out dt))
                 pr.CreatedDate = dt;
+
+            sDateTime = jsonPR?["closedDate"]?.ToString();
+            if (DateTime.TryParse(sDateTime, out dt))
+                pr.ClosedDate = dt;
 
             pr.IsDraft = jsonPR?["isDraft"]?.ToString();
             //pr.ChangedDate = jsonWIT["fields"]["System.ChangedDate"].ToString();
@@ -1132,7 +1149,7 @@ namespace AzureTracker
                     var e1val = propObj1.GetValue(e1, null);
                     var e2val = propObj2?.GetValue(e2, null);
 
-                    if (e1val != null && !e1val.Equals(e2val))
+                    if ((e1val == null && e2val != null) || (e1val != null && !e1val.Equals(e2val)))
                         return false;
                 }
                 return true;
@@ -1141,3 +1158,4 @@ namespace AzureTracker
         }
     }
 }
+

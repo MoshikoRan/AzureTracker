@@ -1,7 +1,6 @@
 ﻿using AzureTracker.Properties;
 using AzureTracker.Utils;
 using CefSharp;
-using Microsoft.TeamFoundation.Build.WebApi;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -15,7 +14,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using static AzureTracker.AzureProvider;
-using static AzureTracker.Utils.CommandHandler;
 
 namespace AzureTracker
 {
@@ -250,6 +248,49 @@ namespace AzureTracker
                         new Action(SyncAbort));
                 }
                 return m_cmdSyncAbort;
+            }
+        }
+
+        
+
+        ICommand? m_cmdSyncCurrentView = null;
+        public ICommand CmdSyncCurrentView
+        {
+            get
+            {
+                if (m_cmdSyncCurrentView == null)
+                {
+                    m_cmdSyncCurrentView = new CommandHandler(
+                        new Action(() =>
+                        {
+                            EnableSelection = false;
+                            List<AzureObjectBase>? selectedObjects = AzureObjectVMDictionary?[SelectedAzureObject]?.AzureObjectsBase?.ToList();
+                            if (selectedObjects != null)
+                                SyncAzureObjects(selectedObjects);
+                            EnableSelection = true;
+                        }));
+                }
+                return m_cmdSyncCurrentView;
+            }
+        }
+        ICommand? m_cmdSyncSelected = null;
+        public ICommand CmdSyncSelected
+        {
+            get
+            {
+                if (m_cmdSyncSelected == null)
+                {
+                    m_cmdSyncSelected = new CommandHandler(
+                        new Action(() =>
+                        {
+                            EnableSelection = false;
+                            List<AzureObjectBase>? selectedObjects = AzureObjectVMDictionary?[SelectedAzureObject]?.SelectedAzureObjectBase?.ToList();
+                            if (selectedObjects != null)
+                                SyncAzureObjects(selectedObjects);
+                            EnableSelection = true;
+                        }));
+                }
+                return m_cmdSyncSelected;
             }
         }
 
