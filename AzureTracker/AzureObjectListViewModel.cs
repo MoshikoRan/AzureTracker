@@ -55,32 +55,43 @@ namespace AzureTracker
         }
         private void FilterData()
         {
-            IEnumerable<AzureObjectBase>? filteredData = m_data;
-            if ((filteredData != null) && (m_dicFilter != null))
+            if ((m_data != null) && (m_data.Count()>0) && (m_dicFilter != null))
             {
+                IEnumerable<AzureObjectBase>? filteredData = m_data;
                 foreach (var key in m_dicFilter.Keys)
                 {
-                    string[] or_values = m_dicFilter[key].Split(';', StringSplitOptions.RemoveEmptyEntries);
-
-                    foreach (var item in or_values)
+                    var curreentValue = m_dicFilter[key];
+                    if (!string.IsNullOrWhiteSpace(curreentValue))
                     {
-                        string[] and_values = m_dicFilter[key].Split('&', StringSplitOptions.RemoveEmptyEntries);
-
-                        if (and_values.Length > 0 && filteredData.Count() > 0)
+                        IEnumerable<AzureObjectBase>? keyOrFilteredData = new HashSet<AzureObjectBase>();
+                        string[] or_values = curreentValue.Split(';', StringSplitOptions.RemoveEmptyEntries);
+                        foreach (var item in or_values)
                         {
-                            PropertyInfo? pi = filteredData.First().GetType().GetProperty(key);
-                            if (pi != null)
+                            string[] and_values = item.Split('&', StringSplitOptions.RemoveEmptyEntries);
+                            IEnumerable<AzureObjectBase>? keyAndFilteredData = new HashSet<AzureObjectBase>();
+                            if (and_values.Length > 0)
                             {
-                                filteredData = filteredData.Where(
-                                    predicate: p => ApplyFilter(p, pi, and_values));
+                                PropertyInfo? pi = filteredData.First().GetType().GetProperty(key);
+                                if (pi != null)
+                                {
+                                    keyAndFilteredData = keyAndFilteredData.Concat(filteredData.Where(
+                                        predicate: p => ApplyFilter(p, pi, and_values)));
+                                }
                             }
+                            keyOrFilteredData = keyOrFilteredData.Concat(keyAndFilteredData);
+                        }
+                        filteredData = filteredData.Intersect(keyOrFilteredData);
+
+                        if (filteredData.Count() == 0)
+                        {
+                            filteredData = m_data;
+                            break;
                         }
                     }
                 }
-                if (filteredData.Count() == 0)
-                    filteredData = m_data;
+
+                AzureObjectsBase = filteredData;
             }
-            AzureObjectsBase = filteredData;
         }
 
         private bool ApplyFilter(AzureObjectBase aob, PropertyInfo? pi, string[] values)
@@ -96,7 +107,7 @@ namespace AzureTracker
                         if (val.Contains("!"))
                         {
                             var val2 = val.Replace("!", string.Empty);
-                            if (!sVal.Contains(val2, StringComparison.OrdinalIgnoreCase))
+                            if (string.IsNullOrEmpty(val2) || !sVal.Contains(val2, StringComparison.OrdinalIgnoreCase))
                             {
                                 condition_count++;
                             }
